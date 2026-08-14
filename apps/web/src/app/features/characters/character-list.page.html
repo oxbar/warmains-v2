@@ -1,0 +1,101 @@
+<div class="container roster">
+  <header class="roster__header">
+    <div>
+      <h1>My characters</h1>
+      <p class="muted">Every build you have saved. Open one to plan gear, talents and glyphs.</p>
+    </div>
+    <button type="button" class="btn btn-primary" (click)="toggleForm()">
+      {{ formOpen() ? 'Cancel' : 'New character' }}
+    </button>
+  </header>
+
+  @if (formOpen()) {
+    <form class="card create-form" [formGroup]="form" (ngSubmit)="create()" novalidate>
+      <h2>New character</h2>
+
+      @if (formError(); as message) {
+        <p class="form-error" role="alert">{{ message }}</p>
+      }
+
+      <div class="create-form__grid">
+        <div class="field">
+          <label for="name">Name</label>
+          <input id="name" class="input" type="text" formControlName="name" maxlength="12" />
+        </div>
+
+        <div class="field">
+          <label for="class">Class</label>
+          <select id="class" class="select" formControlName="class">
+            @for (klass of classes; track klass) {
+              <option [value]="klass">{{ classLabels[klass] }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="race">Race</label>
+          <select id="race" class="select" formControlName="race">
+            <option value="">Unspecified</option>
+            @for (race of availableRaces(); track race) {
+              <option [value]="race">{{ raceLabels[race] }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="gender">Gender</label>
+          <select id="gender" class="select" formControlName="gender">
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="description">Description <span class="muted">(optional)</span></label>
+        <input id="description" class="input" type="text" formControlName="description" maxlength="255" />
+      </div>
+
+      <button class="btn btn-primary" type="submit" [disabled]="creating()">
+        {{ creating() ? 'Creating…' : 'Create character' }}
+      </button>
+    </form>
+  }
+
+  @if (loading()) {
+    <div class="roster__grid">
+      @for (placeholder of [1, 2, 3]; track placeholder) {
+        <div class="skeleton roster__skeleton"></div>
+      }
+    </div>
+  } @else if (characters().length === 0) {
+    <div class="card empty-state">
+      <h3>No characters yet</h3>
+      <p>Create your first one and start filling the paperdoll.</p>
+    </div>
+  } @else {
+    <ul class="roster__grid">
+      @for (character of characters(); track character.id) {
+        <li class="card char-card" [class]="'char-card--' + character.class">
+          <a class="char-card__main" [routerLink]="['/characters', character.id]">
+            <img class="char-card__icon" [src]="icons.classIcon(character.class)" [alt]="character.class" width="56" height="56" />
+            <div class="char-card__meta">
+              <h3 [class]="'class-' + character.class">{{ character.name }}</h3>
+              <p class="muted">
+                {{ character.race ? raceLabels[character.race] + ' · ' : '' }}{{ classLabels[character.class] }}
+                @if (character.spec) { · {{ character.spec | titlecase }} }
+              </p>
+              <p class="char-card__stats muted">
+                {{ itemCount(character) }} items equipped · updated {{ character.updatedAt | date: 'mediumDate' }}
+              </p>
+            </div>
+          </a>
+          <div class="char-card__actions">
+            <a class="btn btn-sm" [routerLink]="['/characters', character.id]">Open</a>
+            <button type="button" class="btn btn-sm btn-danger" (click)="remove(character)">Delete</button>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</div>

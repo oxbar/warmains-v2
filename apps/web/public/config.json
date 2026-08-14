@@ -1,0 +1,11 @@
+{
+  "apiBaseUrl": "/api/v1",
+  "iconBaseUrl": "https://wow.zamimg.com/images/wow/icons/large",
+  "modelViewer": {
+    "enabled": true,
+    "scriptUrl": "/modelviewer/live/viewer/viewer.min.js",
+    "contentPath": "/modelviewer/live/",
+    "wotlkDisplayIdApi": "/api/v1/game/model-viewer/display-id",
+    "jqueryUrl": "https://code.jquery.com/jquery-3.7.1.min.js"
+  }
+}

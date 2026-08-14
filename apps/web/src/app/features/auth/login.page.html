@@ -1,0 +1,26 @@
+<div class="container auth-shell">
+  <form class="card auth-card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <h1>Sign in</h1>
+    <p class="muted">Welcome back. Your builds are waiting.</p>
+
+    @if (errorMessage(); as message) {
+      <p class="form-error" role="alert">{{ message }}</p>
+    }
+
+    <div class="field">
+      <label for="username">Username</label>
+      <input id="username" class="input" type="text" formControlName="username" autocomplete="username" />
+    </div>
+
+    <div class="field">
+      <label for="password">Password</label>
+      <input id="password" class="input" type="password" formControlName="password" autocomplete="current-password" />
+    </div>
+
+    <button class="btn btn-primary" type="submit" [disabled]="submitting()">
+      {{ submitting() ? 'Signing in…' : 'Sign in' }}
+    </button>
+
+    <p class="muted">No account yet? <a routerLink="/register">Create one</a>.</p>
+  </form>
+</div>

@@ -1,0 +1,46 @@
+<div class="container auth-shell">
+  <form class="card auth-card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <h1>Create account</h1>
+    <p class="muted">Free, and no email confirmation to wait for.</p>
+
+    @if (errorMessage(); as message) {
+      <p class="form-error" role="alert">{{ message }}</p>
+    }
+
+    <div class="field">
+      <label for="displayName">Display name</label>
+      <input id="displayName" class="input" type="text" formControlName="displayName"
+             [class.invalid]="invalid('displayName')" autocomplete="nickname" />
+    </div>
+
+    <div class="field">
+      <label for="username">Username</label>
+      <input id="username" class="input" type="text" formControlName="username"
+             [class.invalid]="invalid('username')" autocomplete="username" />
+      @if (invalid('username')) {
+        <span class="form-error">3–24 characters: letters, numbers and underscore.</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="email">Email</label>
+      <input id="email" class="input" type="email" formControlName="email"
+             [class.invalid]="invalid('email')" autocomplete="email" />
+    </div>
+
+    <div class="field">
+      <label for="password">Password</label>
+      <input id="password" class="input" type="password" formControlName="password"
+             [class.invalid]="invalid('password')" autocomplete="new-password" />
+      @if (invalid('password')) {
+        <span class="form-error">At least 8 characters, with a letter and a number.</span>
+      }
+    </div>
+
+    <button class="btn btn-primary" type="submit" [disabled]="submitting()">
+      {{ submitting() ? 'Creating…' : 'Create account' }}
+    </button>
+
+    <p class="muted">Already registered? <a routerLink="/login">Sign in</a>.</p>
+  </form>
+</div>

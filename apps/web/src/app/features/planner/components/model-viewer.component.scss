@@ -1,0 +1,124 @@
+.viewer { display: grid; }
+
+.viewer__stage {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  min-height: 340px;
+  background:
+    radial-gradient(120% 80% at 50% 0%, #1d2636 0%, var(--surface-1) 70%);
+  overflow: hidden;
+}
+
+.viewer__canvas { position: absolute; inset: 0; }
+.viewer__canvas.is-hidden { visibility: hidden; }
+
+.viewer__canvas :global(canvas) { width: 100% !important; height: 100% !important; }
+
+.viewer__overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-5);
+  text-align: center;
+}
+
+.viewer__spinner {
+  width: 34px;
+  height: 34px;
+  border: 3px solid var(--border-strong);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 800ms linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.viewer__controls {
+  display: grid;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  border-top: 1px solid var(--border);
+}
+
+.viewer__row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  justify-content: center;
+}
+
+.viewer__row input[type='range'] { flex: 1; accent-color: var(--accent); }
+.viewer__label { font-weight: var(--fw-bold); font-size: var(--fs-sm); min-width: 5.5rem; }
+
+/* Warmane-style embedded armory viewer: the character becomes the visual center,
+   while the equipment slots live on both sides in PaperdollComponent. */
+.viewer--embedded {
+  position: absolute;
+  inset: 0;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: hidden;
+}
+
+.viewer--embedded .viewer__header {
+  position: absolute;
+  inset: var(--sp-2) var(--sp-2) auto auto;
+  z-index: 8;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.viewer--embedded .viewer__stage {
+  grid-row: 1 / 3;
+  min-height: 100%;
+  aspect-ratio: auto;
+  background:
+    radial-gradient(ellipse at 50% 38%, rgb(38 52 72 / 70%) 0%, rgb(17 24 35 / 36%) 42%, transparent 72%);
+}
+
+.viewer--embedded .viewer__controls {
+  position: absolute;
+  z-index: 7;
+  inset: auto var(--sp-3) var(--sp-3);
+  grid-template-columns: auto minmax(130px, 1fr) minmax(170px, 0.9fr);
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2);
+  border: 1px solid rgb(255 255 255 / 7%);
+  border-radius: var(--radius);
+  background: rgb(10 15 22 / 76%);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 24%);
+}
+
+.viewer--embedded .viewer__row { gap: var(--sp-2); }
+.viewer--embedded .viewer__label { min-width: auto; font-size: var(--fs-xs); }
+.viewer--embedded .viewer__row--buttons { white-space: nowrap; }
+.viewer--embedded .select { padding-block: 0.4rem; font-size: var(--fs-sm); }
+.viewer--embedded .btn { min-height: 34px; }
+
+@media (max-width: 1040px) {
+  .viewer--embedded .viewer__controls {
+    grid-template-columns: auto 1fr;
+  }
+
+  .viewer--embedded .viewer__controls > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 680px) {
+  .viewer--embedded .viewer__controls {
+    inset-inline: var(--sp-1);
+    grid-template-columns: 1fr;
+  }
+
+  .viewer--embedded .viewer__controls > * { grid-column: 1; }
+  .viewer--embedded .viewer__label { min-width: 4.5rem; }
+}

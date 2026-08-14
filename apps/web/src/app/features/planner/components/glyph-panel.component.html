@@ -1,0 +1,90 @@
+<section class="card glyphs">
+  <header class="panel-title"><span>Glyphs</span></header>
+
+  <div class="glyphs__body">
+    <div class="glyphs__group">
+      <h4>Major</h4>
+      <div class="glyphs__slots">
+        @for (slot of slots; track slot) {
+          @let glyph = majors()[slot];
+          <div class="glyph" [class.is-filled]="!!glyph">
+            <button type="button" class="glyph__button" (click)="openPicker('major', slot)" [disabled]="!editable()">
+              @if (glyph) {
+                <img [src]="icons.item(glyph.icon)" [alt]="glyph.name" />
+              } @else {
+                <span class="glyph__empty">+</span>
+              }
+            </button>
+            @if (glyph) {
+              <div class="glyph__info">
+                <p class="glyph__name">{{ glyph.name }}</p>
+                <p class="muted">{{ glyph.description }}</p>
+                @if (editable()) {
+                  <button type="button" class="btn btn-sm btn-ghost" (click)="remove('major', slot)">Remove</button>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="glyphs__group">
+      <h4>Minor</h4>
+      <div class="glyphs__slots">
+        @for (slot of slots; track slot) {
+          @let glyph = minors()[slot];
+          <div class="glyph" [class.is-filled]="!!glyph">
+            <button type="button" class="glyph__button" (click)="openPicker('minor', slot)" [disabled]="!editable()">
+              @if (glyph) {
+                <img [src]="icons.item(glyph.icon)" [alt]="glyph.name" />
+              } @else {
+                <span class="glyph__empty">+</span>
+              }
+            </button>
+            @if (glyph) {
+              <div class="glyph__info">
+                <p class="glyph__name">{{ glyph.name }}</p>
+                <p class="muted">{{ glyph.description }}</p>
+                @if (editable()) {
+                  <button type="button" class="btn btn-sm btn-ghost" (click)="remove('minor', slot)">Remove</button>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  @if (picking(); as target) {
+    <div class="glyph-picker" role="dialog" aria-label="Choose a glyph">
+      <div class="glyph-picker__head">
+        <input
+          class="input"
+          type="search"
+          placeholder="Search glyphs…"
+          [value]="filter()"
+          (input)="onFilterInput($event)"
+        />
+        <button type="button" class="btn btn-sm" (click)="closePicker()">Close</button>
+      </div>
+
+      <ul class="glyph-picker__list">
+        @for (glyph of options(); track glyph.glyphId) {
+          <li>
+            <button type="button" (click)="choose(glyph)">
+              <img [src]="icons.item(glyph.icon)" alt="" loading="lazy" />
+              <span>
+                <strong>{{ glyph.name }}</strong>
+                <small class="muted">{{ glyph.description }}</small>
+              </span>
+            </button>
+          </li>
+        } @empty {
+          <li class="muted glyph-picker__empty">No {{ target.kind }} glyphs match.</li>
+        }
+      </ul>
+    </div>
+  }
+</section>

@@ -1,0 +1,80 @@
+<section class="card talents">
+  <header class="panel-title">
+    <span>Talents</span>
+    <span class="talents__budget">
+      <strong>{{ totalPoints - remaining() }}</strong>/{{ totalPoints }} spent
+      @if (spec(); as name) {
+        <span class="badge">{{ name }}</span>
+      }
+    </span>
+  </header>
+
+  @if (!tree()) {
+    <div class="empty-state"><p class="muted">Loading talent trees…</p></div>
+  } @else {
+    <nav class="talents__tabs" role="tablist">
+      @for (key of treeKeys; track key) {
+        <button
+          type="button"
+          role="tab"
+          class="talents__tab"
+          [class.is-active]="activeTree() === key"
+          [attr.aria-selected]="activeTree() === key"
+          (click)="selectTree(key)"
+        >
+          <img [src]="icons.specIcon(characterClass(), treeName(key))" alt="" width="28" height="28" />
+          <span>{{ treeName(key) | titlecase }}</span>
+          <span class="talents__tab-points">{{ treePoints(key) }}</span>
+        </button>
+      }
+    </nav>
+
+    <div class="talents__grid">
+      @for (row of rows; track row) {
+        @for (col of cols; track col) {
+          @let entry = cell(row, col);
+          @if (entry) {
+            <div class="talent-wrapper" [style.grid-row]="row + 1" [style.grid-column]="col + 1">
+              <button
+                type="button"
+                class="talent"
+                [class.is-maxed]="entry.maxed"
+                [class.is-learned]="entry.rank > 0"
+                [class.is-locked]="entry.locked"
+                [disabled]="!editable()"
+                (click)="learn(entry)"
+                (contextmenu)="unlearn($event, entry)"
+                [attr.aria-label]="entry.talent.name + ' rank ' + entry.rank + ' of ' + entry.talent.maxRank"
+              >
+                <img
+                  [src]="icons.talentIcon(characterClass(), entry.talent.treeName, entry.talent.index)"
+                  alt=""
+                  loading="lazy"
+                />
+                <span class="talent__rank">{{ entry.rank }}/{{ entry.talent.maxRank }}</span>
+              </button>
+
+              <div class="talent__tooltip">
+                <p class="talent__name">{{ entry.talent.name }}</p>
+                <p class="muted">Rank {{ entry.rank }}/{{ entry.talent.maxRank }}</p>
+                @if (entry.tooltip) {
+                  <p class="talent__text">{{ entry.tooltip }}</p>
+                }
+                @if (entry.locked) {
+                  <p class="talent__locked">Requires more points in this tree.</p>
+                }
+              </div>
+            </div>
+          }
+        }
+      }
+    </div>
+
+    @if (editable()) {
+      <footer class="talents__footer">
+        <span class="muted">Click to add a point · right-click to remove</span>
+        <button type="button" class="btn btn-sm btn-danger" (click)="reset()">Reset talents</button>
+      </footer>
+    }
+  }
+</section>

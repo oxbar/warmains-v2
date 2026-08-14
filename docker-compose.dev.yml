@@ -1,0 +1,56 @@
+name: warmains-dev
+
+# Development stack: source is bind-mounted and both apps hot-reload.
+# Usage: docker compose -f docker-compose.dev.yml up
+services:
+  mongo:
+    image: mongo:8
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-dev-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api:
+    image: node:24-alpine
+    working_dir: /app
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      NODE_ENV: development
+      PORT: 4000
+      MONGODB_URI: mongodb://mongo:27017/warmains
+      JWT_SECRET: ${JWT_SECRET:-dev-secret-change-me-please}
+      CORS_ORIGINS: http://localhost:4200
+      LOG_LEVEL: debug
+      SEED_DATA_DIR: /data
+    volumes:
+      - ./apps/api:/app
+      - ./data:/data:ro
+      - api-node-modules:/app/node_modules
+    ports:
+      - "4000:4000"
+    command: sh -c "npm install && npm run seed && npm run dev"
+
+  web:
+    image: node:24-alpine
+    working_dir: /app
+    depends_on:
+      - api
+    volumes:
+      - ./apps/web:/app
+      - web-node-modules:/app/node_modules
+    ports:
+      - "4200:4200"
+    command: sh -c "npm install && npm start"
+
+volumes:
+  mongo-dev-data:
+  api-node-modules:
+  web-node-modules:

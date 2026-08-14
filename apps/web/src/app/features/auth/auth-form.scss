@@ -1,0 +1,14 @@
+.auth-shell {
+  display: grid;
+  place-items: center;
+  padding-block: var(--sp-6);
+}
+
+.auth-card {
+  display: grid;
+  gap: var(--sp-4);
+  width: min(440px, 100%);
+  padding: var(--sp-6);
+}
+
+.auth-card h1 { font-size: var(--fs-2xl); }

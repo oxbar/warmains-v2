@@ -1,0 +1,33 @@
+h1, h2, h3, h4, h5 {
+  font-family: var(--font-display);
+  font-weight: var(--fw-black);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  color: var(--text-strong);
+}
+
+h1 { font-size: var(--fs-3xl); }
+h2 { font-size: var(--fs-2xl); }
+h3 { font-size: var(--fs-xl); }
+h4 { font-size: var(--fs-lg); }
+
+.eyebrow {
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-strong);
+}
+
+.muted { color: var(--text-muted); font-weight: var(--fw-normal); }
+
+/* Item quality helpers, applied as .q-epic etc. */
+@each $name, $var in (poor: --q-poor, common: --q-common, uncommon: --q-uncommon,
+  rare: --q-rare, epic: --q-epic, legendary: --q-legendary, heirloom: --q-heirloom) {
+  .q-#{$name} { color: var(#{$var}); }
+  .bq-#{$name} { border-color: var(#{$var}); }
+}
+
+@each $klass in (deathknight, druid, hunter, mage, paladin, priest, rogue, shaman, warlock, warrior) {
+  .class-#{$klass} { color: var(--c-#{$klass}); }
+}

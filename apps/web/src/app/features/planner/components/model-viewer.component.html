@@ -1,0 +1,72 @@
+<section class="card viewer" [class.viewer--embedded]="embedded()">
+  <header class="panel-title viewer__header">
+    @if (!embedded()) {
+      <span>3D preview</span>
+    } @else {
+      <span class="visually-hidden">3D preview</span>
+    }
+
+    @if (state() === 'ready') {
+      <button type="button" class="btn btn-sm btn-ghost" (click)="resetCamera()">Reset view</button>
+    }
+  </header>
+
+  <div class="viewer__stage">
+    <div #host class="viewer__canvas" [class.is-hidden]="state() !== 'ready'"></div>
+
+    @switch (state()) {
+      @case ('disabled') {
+        <div class="viewer__overlay">
+          <p><strong>3D preview is turned off</strong></p>
+          <p class="muted">Enable it in <code>config.json</code> to render character models.</p>
+        </div>
+      }
+      @case ('idle') {
+        <div class="viewer__overlay">
+          <p><strong>Pick a race to see the model</strong></p>
+          <p class="muted">The preview mirrors whatever you equip.</p>
+        </div>
+      }
+      @case ('loading') {
+        <div class="viewer__overlay">
+          <div class="viewer__spinner" aria-hidden="true"></div>
+          <p>Loading model…</p>
+        </div>
+      }
+      @case ('error') {
+        <div class="viewer__overlay">
+          <p><strong>The model could not be loaded</strong></p>
+          <p class="muted">{{ errorMessage() }}</p>
+          <p class="muted">The viewer needs access to the model CDN configured in <code>config.json</code>.</p>
+          <button type="button" class="btn btn-sm" (click)="retry()">Try again</button>
+        </div>
+      }
+    }
+  </div>
+
+  @if (state() === 'ready') {
+    <div class="viewer__controls">
+      <div class="viewer__row viewer__row--buttons">
+        <button type="button" class="btn btn-sm" (click)="rotate(-1)" aria-label="Rotate left">←</button>
+        <button type="button" class="btn btn-sm" (click)="togglePaused()">
+          {{ paused() ? 'Play' : 'Pause' }}
+        </button>
+        <button type="button" class="btn btn-sm" (click)="rotate(1)" aria-label="Rotate right">→</button>
+      </div>
+
+      <label class="viewer__row">
+        <span class="viewer__label">Zoom</span>
+        <input type="range" min="0" max="100" [value]="zoom()" (input)="onZoomInput($event)" />
+      </label>
+
+      <label class="viewer__row">
+        <span class="viewer__label">Animation</span>
+        <select class="select" [value]="animation()" (change)="onAnimationChange($event)">
+          @for (name of animations; track name) {
+            <option [value]="name">{{ name }}</option>
+          }
+        </select>
+      </label>
+    </div>
+  }
+</section>

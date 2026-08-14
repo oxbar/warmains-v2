@@ -1,0 +1,8 @@
+/* Self-hosted variable font: no third-party request at runtime and no
+   network dependency during the Docker build. */
+@use '@fontsource-variable/inter/index.css';
+
+@use 'styles/tokens';
+@use 'styles/reset';
+@use 'styles/typography';
+@use 'styles/components';

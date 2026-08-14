@@ -1,0 +1,12 @@
+**/node_modules
+**/dist
+**/.angular
+**/coverage
+**/*.log
+.git
+.env
+.env.local
+docs
+tools
+README.md
+Makefile

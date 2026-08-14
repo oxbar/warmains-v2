@@ -1,0 +1,17 @@
+{
+  "/api": {
+    "target": "http://localhost:4000",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "debug"
+  },
+  "/modelviewer": {
+    "target": "https://wow.zamimg.com",
+    "secure": true,
+    "changeOrigin": true,
+    "headers": {
+      "referer": ""
+    },
+    "logLevel": "debug"
+  }
+}

@@ -1,0 +1,84 @@
+<section class="card appearance">
+  <header class="panel-title"><span>Character</span></header>
+
+  <div class="appearance__body">
+    <div class="appearance__row">
+      <div class="field">
+        <label for="race">Race</label>
+        <select id="race" class="select" [value]="character()?.race ?? ''" (change)="onRaceChange($event)"
+                [disabled]="!editable()">
+          <option value="">Unspecified</option>
+          @for (race of races(); track race) {
+            <option [value]="race">{{ raceLabels[race] }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="gender">Gender</label>
+        <select id="gender" class="select" [value]="character()?.gender ?? 'male'" (change)="onGenderChange($event)"
+                [disabled]="!editable()">
+          <option value="male">Male</option>
+          <option value="female">Female</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="appearance__sliders">
+      <h4>Model customization</h4>
+      @for (field of appearanceFields; track field.key) {
+        <label class="appearance__slider">
+          <span>{{ field.label }}</span>
+          <input
+            type="range"
+            min="0"
+            max="10"
+            [value]="appearance()[field.key]"
+            (input)="onAppearanceChange(field.key, $event)"
+            [disabled]="!editable()"
+          />
+          <output>{{ appearance()[field.key] }}</output>
+        </label>
+      }
+      <p class="muted appearance__hint">
+        Options depend on what the model CDN exposes for this race — unavailable ones fall back to the default.
+      </p>
+    </div>
+
+    <div class="appearance__row">
+      @for (index of [0, 1]; track index) {
+        <div class="field">
+          <label [attr.for]="'profession' + index">Profession {{ index + 1 }}</label>
+          <select
+            [id]="'profession' + index"
+            class="select"
+            [value]="professionAt(index)"
+            (change)="onProfessionChange(index, $event)"
+            [disabled]="!editable()"
+          >
+            <option value="">None</option>
+            @for (profession of professions; track profession) {
+              <option [value]="profession">{{ profession | titlecase }}</option>
+            }
+          </select>
+        </div>
+      }
+    </div>
+
+    @if (editable()) {
+      <div class="appearance__visibility">
+        <div>
+          <strong>{{ character()?.visibility === 'public' ? 'Public build' : 'Private build' }}</strong>
+          <p class="muted">
+            {{ character()?.visibility === 'public'
+              ? 'Anyone with the link can view it and it shows up in search.'
+              : 'Only you can open this build.' }}
+          </p>
+        </div>
+        <button type="button" class="btn btn-sm" (click)="toggleVisibility()">
+          Make {{ character()?.visibility === 'public' ? 'private' : 'public' }}
+        </button>
+      </div>
+    }
+  </div>
+</section>

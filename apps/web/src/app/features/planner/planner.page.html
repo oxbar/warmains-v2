@@ -1,0 +1,153 @@
+@if (store.loading()) {
+  <div class="container planner__loading">
+    <div class="skeleton planner__loading-bar"></div>
+    <div class="skeleton planner__loading-panel"></div>
+  </div>
+} @else if (store.loadError(); as message) {
+  <div class="container card empty-state">
+    <h2>Character unavailable</h2>
+    <p class="muted">{{ message }}</p>
+    <a class="btn btn-primary" routerLink="/characters">Back to my characters</a>
+  </div>
+} @else if (character(); as char) {
+  <div class="container planner">
+    <header class="planner__header card">
+      <img class="planner__portrait" [src]="icons.classIcon(char.class)" [alt]="char.class" width="64" height="64" />
+
+      <div class="planner__identity">
+        <h1 [class]="'class-' + char.class">{{ char.name }}</h1>
+        <p class="muted">
+          Level {{ char.level }}
+          {{ char.race ? raceLabels[char.race] : '' }} {{ classLabels[char.class] }}
+          @if (char.spec) { · <strong>{{ char.spec | titlecase }}</strong> }
+          · by {{ char.ownerName }}
+        </p>
+      </div>
+
+      <div class="planner__actions">
+        @if (canEdit()) {
+          @if (store.dirty()) {
+            <span class="badge planner__dirty">Unsaved changes</span>
+          }
+          <button type="button" class="btn btn-primary" (click)="save()" [disabled]="store.saving() || !store.dirty()">
+            {{ store.saving() ? 'Saving…' : 'Save build' }}
+          </button>
+        }
+        <button type="button" class="btn" (click)="toggleClone()">Copy build</button>
+      </div>
+
+      @if (cloneOpen()) {
+        <div class="planner__clone">
+          <input
+            class="input"
+            type="text"
+            maxlength="12"
+            placeholder="Name for the copy"
+            [value]="cloneName()"
+            (input)="onCloneNameInput($event)"
+          />
+          <button type="button" class="btn btn-primary" (click)="clone()">Save as new character</button>
+        </div>
+      }
+    </header>
+
+    <nav class="planner__tabs" role="tablist">
+      @for (entry of [['gear', 'Gear'], ['talents', 'Talents'], ['glyphs', 'Glyphs'], ['character', 'Character']]; track entry[0]) {
+        <button
+          type="button"
+          role="tab"
+          class="planner__tab"
+          [class.is-active]="tab() === entry[0]"
+          [attr.aria-selected]="tab() === entry[0]"
+          (click)="selectTab($any(entry[0]))"
+        >
+          {{ entry[1] }}
+        </button>
+      }
+    </nav>
+
+    @switch (tab()) {
+      @case ('gear') {
+        <div class="planner__grid planner__grid--gear">
+          <div class="planner__column planner__column--armory">
+            <app-paperdoll
+              [selectedSlot]="selectedSlot()"
+              (slotSelected)="onSlotSelected($event)"
+              (slotCleared)="onSlotCleared($event)"
+            >
+              <app-model-viewer
+                [embedded]="true"
+                [race]="char.race"
+                [gender]="char.gender"
+                [appearance]="char.appearance"
+                [items]="store.viewerItems()"
+              />
+            </app-paperdoll>
+
+            <app-stats-panel />
+          </div>
+
+          <div class="planner__column planner__column--picker">
+            @if (selectedSlot()) {
+              <div class="planner__picker-modes">
+                <button type="button" class="btn btn-sm" [class.btn-primary]="picker().mode === 'item'"
+                        (click)="setPickerMode('item')">Item</button>
+
+                @if (canEnchant()) {
+                  <button type="button" class="btn btn-sm" [class.btn-primary]="picker().mode === 'enchant'"
+                          (click)="setPickerMode('enchant')">Enchant</button>
+                }
+
+                @for (color of sockets(); track $index) {
+                  <button
+                    type="button"
+                    class="btn btn-sm"
+                    [class.btn-primary]="picker().mode === 'gem' && picker().socketIndex === $index"
+                    (click)="setPickerMode('gem', $index)"
+                  >
+                    {{ color }} socket
+                  </button>
+                }
+              </div>
+            }
+
+            <app-item-picker
+              [slot]="selectedSlot()"
+              [mode]="picker().mode"
+              [characterClass]="char.class"
+              [socketColor]="socketColor()"
+              [disabled]="!canEdit()"
+              (picked)="onPicked($event)"
+              (cleared)="onCleared()"
+            />
+          </div>
+        </div>
+      }
+
+      @case ('talents') {
+        <div class="planner__single">
+          <app-talent-tree [tree]="talents()" [characterClass]="char.class" [editable]="canEdit()" />
+          <app-stats-panel />
+        </div>
+      }
+
+      @case ('glyphs') {
+        <div class="planner__single">
+          <app-glyph-panel [glyphs]="glyphs()" [editable]="canEdit()" />
+        </div>
+      }
+
+      @case ('character') {
+        <div class="planner__single">
+          <app-appearance-panel [characterClass]="char.class" [editable]="canEdit()" />
+          <app-model-viewer
+            [race]="char.race"
+            [gender]="char.gender"
+            [appearance]="char.appearance"
+            [items]="store.viewerItems()"
+          />
+        </div>
+      }
+    }
+  </div>
+}

@@ -1,0 +1,63 @@
+<section class="card picker">
+  <header class="panel-title">
+    <span>{{ title() }}</span>
+    @if (mode() === 'item') {
+      <button type="button" class="btn btn-sm btn-ghost" (click)="toggleUsable()">
+        {{ onlyUsable() ? 'Usable only' : 'All types' }}
+      </button>
+    }
+  </header>
+
+  @if (!slot()) {
+    <div class="empty-state">
+      <p><strong>Select a slot</strong></p>
+      <p class="muted">Click any equipment square to browse what fits there.</p>
+    </div>
+  } @else {
+    <div class="picker__toolbar">
+      <input
+        class="input"
+        type="search"
+        placeholder="Filter by name…"
+        [value]="search()"
+        (input)="onSearchInput($event)"
+        [disabled]="disabled()"
+        aria-label="Filter catalogue"
+      />
+      <button type="button" class="btn btn-sm" (click)="clear()" [disabled]="disabled()">Unequip</button>
+    </div>
+
+    @if (error(); as message) {
+      <p class="form-error picker__error">{{ message }}</p>
+    }
+
+    @if (loading()) {
+      <div class="picker__loading">
+        @for (row of [1, 2, 3, 4, 5, 6]; track row) {
+          <div class="skeleton picker__skeleton"></div>
+        }
+      </div>
+    } @else if (results().length === 0) {
+      <div class="empty-state"><p class="muted">Nothing matches those filters.</p></div>
+    } @else {
+      <cdk-virtual-scroll-viewport itemSize="46" class="picker__list">
+        <div *cdkVirtualFor="let item of results(); trackBy: trackById" class="picker__row-wrapper">
+          <button
+            type="button"
+            class="picker__row"
+            (click)="choose(item)"
+            [disabled]="disabled()"
+          >
+            <img class="picker__icon" [src]="icons.item(item.iconPath)" [alt]="" loading="lazy" />
+            <span class="picker__name" [class]="'q-' + item.quality.toLowerCase()">{{ item.name }}</span>
+            @if (item.itemLevel) {
+              <span class="picker__ilvl muted">{{ item.itemLevel }}</span>
+            }
+          </button>
+          <div class="picker__tooltip"><app-item-tooltip [item]="item" /></div>
+        </div>
+      </cdk-virtual-scroll-viewport>
+      <footer class="picker__footer muted">Showing {{ results().length }} of {{ total() }}</footer>
+    }
+  }
+</section>

@@ -1,0 +1,73 @@
+<section class="card paperdoll">
+  <header class="panel-title paperdoll__header">
+    <div>
+      <span>Equipment</span>
+      <span class="paperdoll__subtitle muted">Armory layout</span>
+    </div>
+    <span class="muted paperdoll__hint">Click a slot to browse · right-click to unequip</span>
+  </header>
+
+  <div class="paperdoll__armory">
+    <div class="paperdoll__rail paperdoll__rail--left" aria-label="Left equipment slots">
+      @for (slot of leftColumn; track slot) {
+        <ng-container *ngTemplateOutlet="slotTemplate; context: { $implicit: slot }" />
+      }
+    </div>
+
+    <div class="paperdoll__model" aria-label="Live character model">
+      <ng-content></ng-content>
+    </div>
+
+    <div class="paperdoll__rail paperdoll__rail--right" aria-label="Right equipment slots">
+      @for (slot of rightColumn; track slot) {
+        <ng-container *ngTemplateOutlet="slotTemplate; context: { $implicit: slot }" />
+      }
+    </div>
+  </div>
+
+  <div class="paperdoll__weapons" aria-label="Weapon slots">
+    @for (slot of weaponRow; track slot) {
+      <ng-container *ngTemplateOutlet="slotTemplate; context: { $implicit: slot }" />
+    }
+  </div>
+</section>
+
+<ng-template #slotTemplate let-slot>
+  @let entry = view(slot);
+  <div class="slot-wrapper">
+    <button
+      type="button"
+      class="slot"
+      [class.slot--selected]="selectedSlot() === slot"
+      [class]="qualityClass(entry.item)"
+      (click)="select(slot)"
+      (contextmenu)="clear($event, slot)"
+      [attr.aria-label]="entry.item ? entry.label + ': ' + entry.item.name : entry.label + ': empty'"
+    >
+      @if (entry.item) {
+        <img class="slot__icon" [src]="icons.item(entry.item.iconPath)" [alt]="entry.item.name" loading="lazy" />
+      } @else {
+        <img class="slot__icon slot__icon--empty" [src]="icons.emptySlot(entry.placeholder)" [alt]="entry.label" />
+      }
+
+      @if (entry.hasEnchant) {
+        <span class="slot__enchant" title="Enchanted">E</span>
+      }
+
+      @if (entry.gems.length) {
+        <span class="slot__gems">
+          @for (gem of entry.gems; track $index) {
+            <img class="slot__gem" [src]="gem.icon ?? icons.socket(gem.art)" alt="" />
+          }
+        </span>
+      }
+    </button>
+
+    @if (entry.item) {
+      <div class="slot__tooltip">
+        <app-item-tooltip [item]="entry.item" />
+      </div>
+    }
+    <span class="slot__label muted">{{ entry.label }}</span>
+  </div>
+</ng-template>

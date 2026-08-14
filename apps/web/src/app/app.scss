@@ -1,0 +1,89 @@
+:host { display: contents; }
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  &:focus { left: var(--sp-4); top: var(--sp-4); z-index: 1001; background: var(--surface-3); padding: var(--sp-2) var(--sp-4); }
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgb(11 13 18 / 88%);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  min-height: var(--header-height);
+}
+
+.brand {
+  font-weight: var(--fw-black);
+  font-size: 1.35rem;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+
+  &__mark { color: var(--accent-strong); }
+  &__mark--alt { color: var(--text-strong); }
+  &:hover { text-decoration: none; }
+}
+
+.topbar__toggle { display: none; margin-inline-start: auto; }
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  margin-inline-start: auto;
+
+  a {
+    color: var(--text);
+    font-weight: var(--fw-bold);
+    padding: var(--sp-2) 0;
+    border-bottom: 2px solid transparent;
+    text-decoration: none;
+  }
+  a:hover { color: var(--text-strong); }
+  a.is-active { color: var(--accent-strong); border-bottom-color: var(--accent); }
+  a.btn:hover { border-bottom-color: transparent; }
+
+  &__user {
+    color: var(--text-muted);
+    font-weight: var(--fw-bold);
+    padding-inline-start: var(--sp-3);
+    border-inline-start: 1px solid var(--border);
+  }
+}
+
+.main { min-height: calc(100dvh - var(--header-height) - 120px); padding-block: var(--sp-6); }
+
+.footer {
+  border-top: 1px solid var(--border);
+  padding-block: var(--sp-5);
+  margin-block-start: var(--sp-8);
+  font-size: var(--fs-sm);
+}
+.footer__inner { display: grid; gap: var(--sp-1); }
+
+@media (max-width: 880px) {
+  .topbar__toggle { display: inline-flex; }
+  .nav {
+    display: none;
+    position: absolute;
+    inset-inline: 0;
+    top: var(--header-height);
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--sp-3);
+    padding: var(--sp-4);
+    background: var(--surface-1);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav--open { display: flex; }
+  .nav__user { border-inline-start: 0; padding-inline-start: 0; }
+}

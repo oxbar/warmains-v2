@@ -1,0 +1,48 @@
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="container topbar__inner">
+    <a class="brand" routerLink="/" (click)="closeMenu()">
+      <span class="brand__mark">WAR</span><span class="brand__mark brand__mark--alt">MAINS</span>
+    </a>
+
+    <button
+      type="button"
+      class="topbar__toggle btn btn-ghost"
+      [attr.aria-expanded]="menuOpen()"
+      aria-controls="primary-nav"
+      (click)="toggleMenu()"
+    >
+      Menu
+    </button>
+
+    <nav id="primary-nav" class="nav" [class.nav--open]="menuOpen()" aria-label="Primary">
+      <a routerLink="/search" routerLinkActive="is-active" (click)="closeMenu()">Search</a>
+      <a routerLink="/about" routerLinkActive="is-active" (click)="closeMenu()">About</a>
+
+      @if (isAuthenticated()) {
+        <a routerLink="/characters" routerLinkActive="is-active" (click)="closeMenu()">My characters</a>
+        <span class="nav__user">{{ user()?.displayName }}</span>
+        <button type="button" class="btn btn-sm" (click)="logout()">Sign out</button>
+      } @else {
+        <a routerLink="/login" routerLinkActive="is-active" (click)="closeMenu()">Sign in</a>
+        <a class="btn btn-primary btn-sm" routerLink="/register" (click)="closeMenu()">Create account</a>
+      }
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="main">
+  <router-outlet />
+</main>
+
+<footer class="footer">
+  <div class="container footer__inner">
+    <p>Warmains · a Wrath of the Lich King character planner.</p>
+    <p class="muted">
+      Not affiliated with Blizzard Entertainment. Item, icon and model data belongs to its respective owners.
+    </p>
+  </div>
+</footer>
+
+<app-toast-host />
